@@ -99,11 +99,17 @@ export default function Navbar({ onOpenQuote }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<'products' | 'company' | null>(null);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [hoveredProduct, setHoveredProduct] = useState<Product | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState<Product[]>([]);
   const searchRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetchProducts({ limit: 200 }).then((items) => setAllProducts(items));
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -157,6 +163,7 @@ export default function Navbar({ onOpenQuote }: NavbarProps) {
   };
 
   const isTransparent = isHome && !scrolled;
+  const previewProduct = hoveredProduct || allProducts[0] || null;
 
   const navLinkBase =
     'group relative inline-flex items-center gap-1.5 py-2.5 text-[13px] uppercase tracking-[0.08em] font-semibold transition-colors duration-300';
@@ -172,7 +179,7 @@ export default function Navbar({ onOpenQuote }: NavbarProps) {
         isHome ? 'fixed' : 'sticky'
       } top-0 left-0 right-0 z-40 w-full transition-all duration-300 ${
         isTransparent
-          ? 'bg-gradient-to-b from-black/70 via-black/35 to-transparent'
+          ? 'bg-gradient-to-b from-black/45 via-black/15 to-transparent'
           : 'bg-white/95 backdrop-blur-md shadow-[0_4px_24px_rgba(0,0,0,0.08)] border-b border-zinc-200/80'
       }`}
     >
@@ -281,7 +288,10 @@ export default function Navbar({ onOpenQuote }: NavbarProps) {
             {/* Products Full-Width Mega-Menu Trigger */}
             <div
               onMouseEnter={() => setOpenDropdown('products')}
-              onMouseLeave={() => setOpenDropdown(null)}
+              onMouseLeave={() => {
+                setOpenDropdown(null);
+                setHoveredProduct(null);
+              }}
             >
               <Link
                 href="/products"
@@ -306,7 +316,7 @@ export default function Navbar({ onOpenQuote }: NavbarProps) {
                 />
               </Link>
 
-              {/* Bristol-Style Full-Width Dark Fade-Up Mega-Menu */}
+              {/* Full-Width White Fade-Up Mega-Menu with Category-Wise All Products + Right Image Preview */}
               <AnimatePresence>
                 {openDropdown === 'products' && (
                   <motion.div
@@ -316,52 +326,83 @@ export default function Navbar({ onOpenQuote }: NavbarProps) {
                     transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute left-0 right-0 top-full z-50"
                   >
-                    <div className="bg-[#101013]/95 backdrop-blur-xl border-t border-white/10 border-b border-white/10 shadow-2xl text-white">
-                      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
-                        <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
-                          <div>
-                            <p className="text-[11px] uppercase tracking-[0.2em] text-brand-red font-bold">
-                              Equipment Divisions
-                            </p>
-                            <p className="text-sm text-zinc-300 mt-0.5">
-                              UL, FM, LPCB &amp; UAE Civil Defense certified fire protection systems
-                            </p>
+                    <div className="bg-white border-t border-zinc-200 border-b border-zinc-200 shadow-2xl text-brand-black max-h-[78vh] overflow-y-auto">
+                      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                          {/* Left: Category-wise Product List */}
+                          <div className="lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-5">
+                            {PRODUCT_DIVISIONS.map((div) => {
+                              const Icon = div.icon;
+                              const catProducts = allProducts.filter(
+                                (p) => p.categorySlug === div.slug
+                              );
+                              return (
+                                <div key={div.slug} className="space-y-2">
+                                  <Link
+                                    href={`/products?category=${div.slug}`}
+                                    onClick={() => setOpenDropdown(null)}
+                                    className="flex items-center gap-2 pb-2 border-b border-zinc-200 text-xs font-extrabold uppercase tracking-wide text-brand-black hover:text-brand-red transition-colors"
+                                  >
+                                    <Icon className="w-4 h-4 text-brand-red shrink-0" />
+                                    <span className="truncate">{div.label}</span>
+                                  </Link>
+                                  <ul className="space-y-1">
+                                    {catProducts.map((product) => {
+                                      const isPreviewed = previewProduct?.id === product.id;
+                                      return (
+                                        <li key={product.id}>
+                                          <Link
+                                            href={`/products/${product.slug}`}
+                                            onMouseEnter={() => setHoveredProduct(product)}
+                                            onClick={() => setOpenDropdown(null)}
+                                            className={`block py-0.5 text-xs font-medium transition-all duration-150 ${
+                                              isPreviewed
+                                                ? 'text-brand-red translate-x-1 font-semibold'
+                                                : 'text-zinc-700 hover:text-brand-red hover:translate-x-1'
+                                            }`}
+                                          >
+                                            {product.name}
+                                          </Link>
+                                        </li>
+                                      );
+                                    })}
+                                  </ul>
+                                </div>
+                              );
+                            })}
                           </div>
-                          <Link
-                            href="/products"
-                            onClick={() => setOpenDropdown(null)}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-red hover:bg-brand-red-dark text-white text-xs font-semibold uppercase tracking-wider transition-colors"
-                          >
-                            View Complete Catalog (42+ Products)
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
 
-                        <div className="grid grid-cols-3 gap-3">
-                          {PRODUCT_DIVISIONS.map((div) => {
-                            const Icon = div.icon;
-                            return (
+                          {/* Right: Hovered Product Image Preview */}
+                          <div className="lg:col-span-3 sticky top-6">
+                            {previewProduct && (
                               <Link
-                                key={div.slug}
-                                href={`/products?category=${div.slug}`}
+                                href={`/products/${previewProduct.slug}`}
                                 onClick={() => setOpenDropdown(null)}
-                                className="group/item flex items-center gap-3.5 p-3.5 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.08] hover:border-brand-red/60 transition-all duration-200"
+                                className="group/preview block rounded-xl border border-zinc-200 bg-zinc-50 overflow-hidden shadow-sm hover:border-brand-red/50 transition-all"
                               >
-                                <div className="w-10 h-10 rounded-md bg-brand-red/15 border border-brand-red/30 flex items-center justify-center shrink-0 group-hover/item:bg-brand-red transition-colors duration-200">
-                                  <Icon className="w-5 h-5 text-brand-red group-hover/item:text-white transition-colors duration-200" />
+                                <div className="relative aspect-[4/3] w-full bg-zinc-100 overflow-hidden">
+                                  <Image
+                                    src={previewProduct.image}
+                                    alt={previewProduct.name}
+                                    fill
+                                    className="object-cover transition-transform duration-300 group-hover/preview:scale-105"
+                                    sizes="300px"
+                                  />
                                 </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-semibold text-white group-hover/item:text-brand-red transition-colors truncate">
-                                    {div.label}
+                                <div className="p-3.5 bg-white border-t border-zinc-100">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-red truncate">
+                                    {previewProduct.categoryName}
                                   </p>
-                                  <p className="text-[11px] text-zinc-400 truncate mt-0.5">
-                                    {div.tag}
+                                  <p className="text-sm font-bold text-brand-black mt-0.5 line-clamp-2 group-hover/preview:text-brand-red transition-colors">
+                                    {previewProduct.name}
+                                  </p>
+                                  <p className="text-[11px] font-mono text-zinc-500 mt-1">
+                                    {previewProduct.sku}
                                   </p>
                                 </div>
-                                <ArrowRight className="w-4 h-4 text-zinc-500 opacity-0 -translate-x-1.5 group-hover/item:opacity-100 group-hover/item:translate-x-0 group-hover/item:text-brand-red transition-all duration-200 shrink-0" />
                               </Link>
-                            );
-                          })}
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -421,30 +462,27 @@ export default function Navbar({ onOpenQuote }: NavbarProps) {
                     transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute left-0 top-full pt-3 w-64 z-50"
                   >
-                    <div className="bg-[#101013]/95 backdrop-blur-xl border border-white/10 shadow-2xl p-2 space-y-1 text-white">
+                    <div className="bg-white border border-zinc-200 shadow-2xl p-2 space-y-1 text-brand-black rounded-lg">
                       <Link
                         href="/about"
                         onClick={() => setOpenDropdown(null)}
-                        className="flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-zinc-200 hover:bg-white/10 hover:text-brand-red transition-colors"
+                        className="block px-3.5 py-2.5 rounded-md text-xs font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-brand-red transition-colors"
                       >
-                        <span>Company Profile (Dubai HQ)</span>
-                        <ArrowRight className="w-3.5 h-3.5 opacity-60" />
+                        Company Profile (Dubai HQ)
                       </Link>
                       <Link
                         href="/#sectors"
                         onClick={() => setOpenDropdown(null)}
-                        className="flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-zinc-200 hover:bg-white/10 hover:text-brand-red transition-colors"
+                        className="block px-3.5 py-2.5 rounded-md text-xs font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-brand-red transition-colors"
                       >
-                        <span>Industries &amp; Sectors Served</span>
-                        <ArrowRight className="w-3.5 h-3.5 opacity-60" />
+                        Industries &amp; Sectors Served
                       </Link>
                       <Link
                         href="/#certifications"
                         onClick={() => setOpenDropdown(null)}
-                        className="flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-zinc-200 hover:bg-white/10 hover:text-brand-red transition-colors"
+                        className="block px-3.5 py-2.5 rounded-md text-xs font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-brand-red transition-colors"
                       >
-                        <span>UL / FM / LPCB Certifications</span>
-                        <ArrowRight className="w-3.5 h-3.5 opacity-60" />
+                        UL / FM / LPCB Certifications
                       </Link>
                     </div>
                   </motion.div>

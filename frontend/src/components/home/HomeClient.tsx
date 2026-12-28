@@ -189,9 +189,8 @@ export default function HomeClient({ categories, featuredProducts }: HomeClientP
           <source src="/videos/hero-fire.mp4" type="video/mp4" />
         </video>
 
-        {/* Subtle Dark Gradient Overlay for Crisp Typography */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/40" />
+        {/* Light Left-Edge Scrim Only (keeps video bright & clear in day mode) */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/10 to-transparent pointer-events-none" />
 
         {/* Minimalist Bristol-Style Left Headline */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-16">
@@ -200,7 +199,7 @@ export default function HomeClient({ categories, featuredProducts }: HomeClientP
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display text-4xl sm:text-6xl lg:text-[64px] font-semibold uppercase tracking-tight leading-[1.08] text-white drop-shadow-sm"
+              className="font-display text-4xl sm:text-6xl lg:text-[64px] font-semibold uppercase tracking-tight leading-[1.08] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]"
             >
               ENGINEERED
               <br />
