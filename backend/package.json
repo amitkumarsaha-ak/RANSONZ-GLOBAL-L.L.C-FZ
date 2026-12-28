@@ -1,0 +1,27 @@
+{
+  "name": "ransonz-global-backend",
+  "version": "1.0.0",
+  "description": "REST API backend for RANSONZ GLOBAL L.L.C-FZ Fire Protection & Safety Equipment Catalog",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "ransonz-global",
+    "fire-protection",
+    "dubai",
+    "express",
+    "b2b-catalog"
+  ],
+  "author": "RANSONZ GLOBAL L.L.C-FZ",
+  "license": "PROPRIETARY",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "morgan": "^1.10.0",
+    "nodemailer": "^6.9.16"
+  }
+}
